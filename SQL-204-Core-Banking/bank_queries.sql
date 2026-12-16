@@ -1,14 +1,6 @@
--- ==========================================
--- SQL-204: CORE BANKING LEDGER
--- FILE 2: bank_queries.sql
--- ==========================================
-
 USE core_banking;
+-- RUNNING BALANCE FOR EVERY ACCOUNT
 
-
--- ==========================================
--- TASK 1: RUNNING BALANCE FOR EVERY ACCOUNT
--- ==========================================
 
 SELECT
     txn_id,
@@ -34,9 +26,8 @@ FROM transactions
 ORDER BY account_no, txn_time, txn_id;
 
 
--- ==========================================
--- TASK 2: CURRENT BALANCE OF EACH ACCOUNT
--- ==========================================
+-- CURRENT BALANCE OF EACH ACCOUNT
+
 
 SELECT
     a.account_no,
@@ -66,10 +57,8 @@ GROUP BY
 
 ORDER BY a.account_no;
 
+-- ACCOUNTS BELOW MINIMUM BALANCE
 
--- ==========================================
--- TASK 3: ACCOUNTS BELOW MINIMUM BALANCE
--- ==========================================
 
 SELECT
     a.account_no,
@@ -99,10 +88,7 @@ HAVING current_balance < a.min_balance
 
 ORDER BY a.account_no;
 
-
--- ==========================================
--- TASK 4: MONTHLY SUMMARY PER ACCOUNT
--- ==========================================
+-- MONTHLY SUMMARY PER ACCOUNT
 
 SELECT
     account_no,
