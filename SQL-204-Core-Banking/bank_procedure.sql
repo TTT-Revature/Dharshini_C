@@ -1,8 +1,3 @@
--- ==========================================
--- SQL-204: CORE BANKING LEDGER
--- FILE 3: bank_procedure.sql
--- ==========================================
-
 USE core_banking;
 
 -- Remove old procedure if it exists
@@ -38,11 +33,6 @@ BEGIN
         RESIGNAL;
     END;
 
-
-    -- ======================================
-    -- STEP 1: VALIDATE INPUT
-    -- ======================================
-
     IF p_amount IS NULL OR p_amount <= 0 THEN
 
         SIGNAL SQLSTATE '45000'
@@ -59,19 +49,10 @@ BEGIN
 
     END IF;
 
-
-    -- ======================================
     -- STEP 2: START TRANSACTION
-    -- ======================================
 
     START TRANSACTION;
 
-
-    -- ======================================
-    -- STEP 3: LOCK BOTH ACCOUNT RECORDS
-    -- Lock in consistent order to reduce
-    -- deadlock possibilities.
-    -- ======================================
 
     IF p_from_acc < p_to_acc THEN
 
@@ -104,10 +85,6 @@ BEGIN
     END IF;
 
 
-    -- ======================================
-    -- STEP 4: CALCULATE SENDER BALANCE
-    -- ======================================
-
     SELECT
         COALESCE(
             SUM(
@@ -124,10 +101,6 @@ BEGIN
     WHERE account_no = p_from_acc;
 
 
-    -- ======================================
-    -- STEP 5: GET MINIMUM BALANCE
-    -- ======================================
-
     SELECT min_balance
     INTO v_min_balance
 
@@ -135,10 +108,6 @@ BEGIN
 
     WHERE account_no = p_from_acc;
 
-
-    -- ======================================
-    -- STEP 6: CHECK SUFFICIENT BALANCE
-    -- ======================================
 
     IF v_balance - p_amount < v_min_balance THEN
 
@@ -148,21 +117,12 @@ BEGIN
 
     END IF;
 
-
-    -- ======================================
-    -- STEP 7: INSERT DEBIT TRANSACTION
-    -- ======================================
-
     INSERT INTO transactions
     (account_no, txn_type, amount, txn_time)
 
     VALUES
     (p_from_acc, 'DEBIT', p_amount, NOW());
 
-
-    -- ======================================
-    -- STEP 8: INSERT CREDIT TRANSACTION
-    -- ======================================
 
     INSERT INTO transactions
     (account_no, txn_type, amount, txn_time)
@@ -171,10 +131,6 @@ BEGIN
     (p_to_acc, 'CREDIT', p_amount, NOW());
 
 
-    -- ======================================
-    -- STEP 9: COMMIT TRANSACTION
-    -- ======================================
-
     COMMIT;
 
 END //
@@ -182,35 +138,16 @@ END //
 DELIMITER ;
 
 
--- ==========================================
--- TEST 1: SUCCESSFUL TRANSFER
--- Meera transfers 1000 to Sanjay
--- ==========================================
-
 CALL sp_transfer('AC101', 'AC102', 1000);
 
 
--- ==========================================
--- TEST 2: FAILED TRANSFER
--- Bharath Traders has only 3000.
--- Minimum balance is 5000.
--- ==========================================
-
 CALL sp_transfer('AC103', 'AC101', 1);
 
-
--- ==========================================
--- STEP 10: VERIFY TRANSACTIONS
--- ==========================================
 
 SELECT *
 FROM transactions
 ORDER BY txn_id;
 
-
--- ==========================================
--- STEP 11: VERIFY CURRENT BALANCES
--- ==========================================
 
 SELECT
     a.account_no,
