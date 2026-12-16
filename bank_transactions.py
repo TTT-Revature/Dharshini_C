@@ -125,25 +125,18 @@ def apply_interest(balances, rate=0.035):
     for account, balance in balances.items():
 
         if balance > 0:
-            interest_balances[account] = round(
-                balance + (balance * rate), 2
-            )
+            interest_balances[account] = round(balance + (balance * rate), 2)
         else:
             interest_balances[account] = balance
 
     return interest_balances
 
 
-# MAIN PROGRAM
-
 # Step 1: Remove duplicates
 unique_transactions, duplicates = detect_duplicates(transactions)
 
 # Step 2: Reconcile transactions
-balances, accepted_transactions, exceptions = reconcile_transactions(
-    opening_balances,
-    unique_transactions
-)
+balances, accepted_transactions, exceptions = reconcile_transactions(opening_balances,unique_transactions)
 
 # Step 3: Get closing balances
 final_balances = get_closing_balances(balances)
